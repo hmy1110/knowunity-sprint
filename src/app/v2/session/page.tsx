@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { AppBar } from '@/components/AppBar/AppBar'
 import { Button } from '@/components/Button/Button'
@@ -64,6 +64,7 @@ const PHASE_ACT: Record<Exclude<Phase, 'result'>, KnowieAct> = { idle: 'breathe'
 
 const BAR_COUNT = 32
 const SAMPLE_MS = 70
+const DOUBLE_TAP_MS = 400
 const FLAT = Array.from({ length: BAR_COUNT }, () => 0)
 
 const svg = (children: ReactNode) => (
@@ -162,6 +163,7 @@ function SessionV2() {
   // Counts mic requests: a tap while one is open is ignored, and one that is
   // answered after the person moved on is dropped.
   const micRequest = useRef({ id: 0, isOpen: false })
+  const movedOnAt = useRef(-Infinity)
 
   // A first run starts from nothing; a review keeps what the first run left.
   useEffect(() => {
@@ -369,10 +371,19 @@ function SessionV2() {
       router.push(isReview ? '/v2/summary?variant=review' : '/v2/summary')
       return
     }
+    movedOnAt.current = performance.now()
     clearAttempt()
     setIsRetry(false)
     setPos(pos + 1)
     setPhase('idle')
+  }
+
+  // The second tap of a double tap on Continue lands on the next term, where
+  // "I don’t know" sits in the same place and would answer it unseen.
+  function dropDoubleTap(event: MouseEvent) {
+    if (performance.now() - movedOnAt.current >= DOUBLE_TAP_MS) return
+    event.preventDefault()
+    event.stopPropagation()
   }
 
   function skip() {
@@ -406,7 +417,7 @@ function SessionV2() {
 
   return (
     <div className="flex min-h-dvh items-center justify-center" style={{ background: 'var(--semantic-color-background-page)' }}>
-      <div ref={frameRef} className={s.frame} data-phase={phase} data-result={result ?? undefined}>
+      <div ref={frameRef} className={s.frame} data-phase={phase} data-result={result ?? undefined} onClickCapture={dropDoubleTap}>
         <div className={`${s.glow} ${s.glowVoice}`} />
 
         <StatusBar />
