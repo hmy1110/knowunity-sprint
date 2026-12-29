@@ -246,6 +246,7 @@ function SessionV2() {
 
   const showResult = useCallback(
     (next: Result) => {
+      movedOnAt.current = performance.now()
       release()
       record(RECORDED_AS[next])
       setResult(next)
@@ -378,8 +379,9 @@ function SessionV2() {
     setPhase('idle')
   }
 
-  // The second tap of a double tap on Continue lands on the next term, where
-  // "I don’t know" sits in the same place and would answer it unseen.
+  // Continue and "I don’t know" sit in the same place on either side of a
+  // change of screen, so the second tap of a double tap would answer the next
+  // term, or leave the answer, unseen.
   function dropDoubleTap(event: MouseEvent) {
     if (performance.now() - movedOnAt.current >= DOUBLE_TAP_MS) return
     event.preventDefault()
