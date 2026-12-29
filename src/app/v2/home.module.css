@@ -1,0 +1,115 @@
+/* Home V2. Every colour, space, radius and type size binds a token; what has
+   none is in component-gaps.md under "Home V2". */
+
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 390px;
+  height: min(844px, 100dvh);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--semantic-color-background-page);
+}
+
+/* Centred on the screen, not in the slot beside the 48px kebab. */
+.subjectIcon { display: block; width: var(--size-illustration-500); height: var(--size-illustration-500); margin-left: calc(50% + var(--size-space-1200) / 2 + var(--size-space-050)); transform: translateX(-50%); }
+
+.scroll {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  scrollbar-width: none;
+  /* The top fade sits over the app bar's own bottom padding, clear of the title. */
+  margin-top: var(--size-space-negative-200);
+  padding: var(--size-space-200) var(--size-space-400) var(--size-space-1200);
+  mask-image: linear-gradient(transparent, black var(--size-space-200));
+}
+.scroll::-webkit-scrollbar { display: none; }
+.scroll > * { flex-shrink: 0; }
+
+.title {
+  position: relative;
+  color: var(--semantic-color-text-primary);
+  font-size: var(--type-scale-headline-xl-font-size);
+  line-height: var(--type-scale-headline-xl-line-height);
+}
+.chevron { position: absolute; left: 100%; top: 50%; width: var(--size-icon-400); height: var(--size-icon-400); margin-left: var(--size-space-100); transform: translateY(-50%); color: var(--semantic-color-text-secondary); }
+
+.meta, .section, .topicLabel, .boost, .count {
+  margin: 0;
+  font-family: var(--type-scale-body-s-bold-font-family);
+  font-weight: var(--type-scale-body-s-bold-font-weight);
+  font-size: var(--type-scale-body-s-bold-font-size);
+  line-height: var(--type-scale-body-s-bold-line-height);
+  letter-spacing: var(--type-scale-body-s-bold-letter-spacing);
+}
+.meta { display: flex; align-items: center; gap: var(--size-space-200); margin-top: var(--size-space-100); color: var(--semantic-color-text-secondary); }
+.metaDot { width: var(--size-space-100); height: var(--size-space-100); border-radius: var(--size-radius-full); background: currentColor; }
+
+.section { display: flex; align-items: center; gap: var(--size-space-300); width: 100%; margin: var(--size-space-600) 0 var(--size-space-400); color: var(--semantic-color-text-secondary); white-space: nowrap; }
+.section::before, .section::after { content: ''; flex: 1; height: var(--size-stroke-border); background: var(--semantic-color-border-default); }
+
+/* ---- topic nodes: solid discs with the same lip as the buttons ---- */
+.topic { align-self: flex-start; display: flex; align-items: center; gap: var(--size-space-400); }
+.topic + .topic { margin-top: var(--size-space-200); }
+.disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  padding-bottom: var(--size-space-100);
+  border-radius: var(--size-radius-full);
+  background: var(--semantic-color-accent-magenta-bold);
+  color: var(--semantic-color-accent-magenta-on-bold);
+  box-shadow: inset 0 -5px 0 0 color-mix(in srgb, var(--semantic-color-accent-magenta-bold) 74%, var(--semantic-color-accent-magenta-on-bold));
+}
+.discIcon { width: var(--size-icon-400); height: var(--size-icon-400); }
+.topicLabel { color: var(--semantic-color-text-primary); }
+.topic[data-locked='true'] .disc { background: var(--semantic-color-background-surface); color: var(--semantic-color-text-tertiary); box-shadow: inset 0 -5px 0 0 rgba(0, 0, 0, 0.15); /* [gap:v2-disabled-bevel] */ }
+.topic[data-locked='true'] .topicLabel { color: var(--semantic-color-text-secondary); }
+
+/* ---- the recall card ---- */
+.card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--size-space-600) var(--size-space-400) var(--size-space-400);
+  border-radius: var(--size-radius-800);
+  background: var(--semantic-color-background-surface);
+  text-align: center;
+}
+.cardTitle { color: var(--semantic-color-text-primary); font-size: var(--type-scale-headline-xl-font-size); line-height: var(--type-scale-headline-xl-line-height); }
+.boost { display: flex; align-items: center; gap: var(--size-space-100); margin-top: var(--size-space-100); color: var(--semantic-color-pro-on-subtle); }
+.boostIcon { width: var(--size-icon-200); height: var(--size-icon-200); color: var(--semantic-color-pro-bold); }
+.progress { display: flex; align-items: center; gap: var(--size-space-300); width: 100%; margin-top: var(--size-space-400); --tone: var(--semantic-color-accent-brand-bold); }
+.progress[data-done='true'] { --tone: var(--semantic-color-feedback-success-bold); }
+.segments { display: flex; flex: 1; gap: var(--size-space-100); }
+.segment { flex: 1; height: 10px; border-radius: var(--size-radius-full); background: var(--semantic-color-background-stacking); }
+.segment[data-on='true'] { background: var(--tone); }
+.count { color: var(--semantic-color-text-secondary); font-variant-numeric: tabular-nums; }
+.action { margin-top: var(--size-space-400); }
+
+/* ---- tab bar ---- */
+.tabs { position: relative; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 0 var(--size-space-400) var(--size-space-200); }
+.tabs::before { content: ''; position: absolute; inset: auto 0 100%; height: var(--size-space-800); background: linear-gradient(to top, var(--semantic-color-background-page), transparent); pointer-events: none; }
+.tabRow { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: var(--size-space-200) 0 var(--size-space-400); }
+.tab { width: 40px; height: 40px; padding: var(--size-space-200); color: var(--semantic-color-text-secondary); }
+.tab[data-on='true'] { color: var(--semantic-color-highlight-border); }
+.avatar { position: relative; overflow: hidden; width: var(--size-icon-300); height: var(--size-icon-300); margin: var(--size-space-200); border-radius: var(--size-radius-full); }
+.homeBar { width: 131px; height: 5px; border-radius: var(--size-radius-full); background: var(--semantic-color-background-inverse); }
+
+@media (max-height: 760px) {
+  .section { margin: var(--size-space-400) 0 var(--size-space-300); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame * { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+}

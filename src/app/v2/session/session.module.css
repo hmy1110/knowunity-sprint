@@ -1,0 +1,272 @@
+/* V2 of the recall loop. Every colour, space, radius and type size binds a
+   token. What has no token is recorded in component-gaps.md under
+   "Session V2": the 112px mic, the glow mixes, motion. What Summary V2 uses
+   too (type, Knowie, the main button) is in ../_shared/shared.module.css. */
+
+.frame {
+  --level: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 390px;
+  height: min(844px, 100dvh);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--semantic-color-background-page);
+}
+
+/* ---- backdrop ---- */
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 500ms ease-out;
+  pointer-events: none;
+}
+.glowVoice {
+  background: radial-gradient(120% 62% at 50% 104%, color-mix(in srgb, var(--semantic-color-accent-brand-bold) 62%, transparent), transparent 72%);
+}
+.frame[data-phase='idle'] .glowVoice { opacity: 0.28; }
+.frame[data-phase='recording'] .glowVoice { opacity: calc(0.72 + var(--level) * 0.28); transition-duration: 120ms; }
+.frame[data-phase='ready'] .glowVoice { opacity: 0.4; }
+.frame[data-phase='processing'] .glowVoice { opacity: 0.4; }
+
+/* ---- stage: Knowie over the term card ---- */
+.stage {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 0 var(--size-space-400);
+}
+.stage::-webkit-scrollbar { display: none; }
+.stageInner { width: 100%; margin-block: auto; display: flex; flex-direction: column; align-items: center; }
+
+.card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-space-200);
+  padding: var(--size-space-600) var(--size-space-400);
+  border-radius: var(--size-radius-800);
+  background: var(--semantic-color-background-surface);
+  text-align: center;
+  animation: cardIn 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.ask {
+  margin: 0;
+  color: var(--semantic-color-text-secondary);
+  font-family: var(--type-scale-body-m-regular-font-family);
+  font-weight: var(--type-scale-body-m-regular-font-weight);
+  font-size: var(--type-scale-body-m-regular-font-size);
+  line-height: var(--type-scale-body-m-regular-line-height); letter-spacing: var(--type-scale-body-m-regular-letter-spacing);
+}
+.term {
+  color: var(--semantic-color-text-primary);
+  font-size: var(--type-scale-display-s-font-size);
+  line-height: var(--type-scale-display-s-line-height);
+  text-wrap: balance;
+}
+.termSmall {
+  font-size: var(--type-scale-headline-xl-font-size);
+  line-height: var(--type-scale-headline-xl-line-height);
+}
+.hint {
+  margin: var(--size-space-200) 0 0;
+  width: 100%;
+  padding: var(--size-space-300) var(--size-space-400);
+  border-radius: var(--size-radius-400);
+  background: var(--semantic-color-pro-subtle);
+  color: var(--semantic-color-pro-on-subtle);
+  font-family: var(--type-scale-body-s-bold-font-family);
+  font-weight: var(--type-scale-body-s-bold-font-weight);
+  font-size: var(--type-scale-body-s-bold-font-size);
+  line-height: var(--type-scale-body-s-bold-line-height); letter-spacing: var(--type-scale-body-s-bold-letter-spacing);
+}
+
+/* ---- dock: the big circle never moves between states ---- */
+.dock {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 var(--size-space-400) var(--size-space-600);
+  /* As tall as the voice controls, so the card stays put when the mode changes. */
+  min-height: 304px;
+}
+.frame[data-phase='result'] .dock { opacity: 0; transition: opacity 160ms ease-out; }
+.waveRow { height: 64px; display: flex; align-items: center; justify-content: center; }
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--size-space-200);
+  height: var(--size-space-600);
+  margin: var(--size-space-200) 0 var(--size-space-400);
+  color: var(--semantic-color-text-primary);
+  font-family: var(--type-scale-body-m-bold-font-family);
+  font-weight: var(--type-scale-body-m-bold-font-weight);
+  font-size: var(--type-scale-body-m-bold-font-size);
+  line-height: var(--type-scale-body-m-bold-line-height); letter-spacing: var(--type-scale-body-m-bold-letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+.recDot { width: 10px; height: 10px; border-radius: var(--size-radius-full); background: var(--semantic-color-feedback-error-bold); animation: pulse 1.2s ease-in-out infinite; }
+
+.controls { display: grid; grid-template-columns: 88px 112px 88px; align-items: center; justify-items: center; }
+.circleWrap { position: relative; width: 112px; height: 112px; grid-column: 2; }
+.halo { position: absolute; inset: 0; border-radius: var(--size-radius-full); background: var(--semantic-color-accent-brand-bold); opacity: 0; }
+.frame[data-phase='idle'] .halo { animation: halo 2.8s ease-out infinite; }
+.frame[data-phase='idle'] .halo + .halo { animation-delay: 1.4s; }
+.frame[data-phase='recording'] .halo { opacity: 0.32; transform: scale(calc(1.12 + var(--level) * 0.42)); transition: transform 90ms linear; }
+.frame[data-phase='recording'] .halo + .halo { opacity: 0.18; transform: scale(calc(1.24 + var(--level) * 0.85)); }
+
+.circle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--size-radius-full);
+  background: var(--semantic-color-interactive-primary);
+  color: var(--semantic-color-interactive-on-primary);
+  box-shadow: inset 0 -6px 0 0 var(--semantic-color-interactive-primary-active);
+  transition: transform 140ms ease-out, background-color 220ms ease-out, box-shadow 220ms ease-out;
+}
+.circle:focus-visible, .play:focus-visible { outline: 3px solid var(--semantic-color-border-focus); outline-offset: 3px; }
+.circle svg { width: 52px; height: 52px; }
+.circle[data-look='stop'] {
+  background: var(--semantic-color-accent-brand-bold);
+  color: var(--semantic-color-accent-brand-on-bold);
+  box-shadow: inset 0 -6px 0 0 var(--semantic-color-accent-brand-on-subtle);
+}
+.circle:active { transform: scale(0.94); background: var(--semantic-color-interactive-primary-active); box-shadow: none; }
+.circle[data-look='stop']:active { background: linear-gradient(var(--semantic-color-interactive-pressed), var(--semantic-color-interactive-pressed)), var(--semantic-color-accent-brand-bold); }
+.circle[data-look='busy']:active { transform: none; background: var(--semantic-color-background-surface); }
+.stop { width: 36px; height: 36px; border-radius: var(--size-radius-200); background: currentColor; }
+.circle[data-look='busy'] { background: var(--semantic-color-background-surface); color: var(--semantic-color-text-primary); box-shadow: none; }
+.orbit { position: absolute; inset: 0; border-radius: var(--size-radius-full); background: conic-gradient(from 0deg, transparent 20%, var(--semantic-color-accent-brand-bold)); mask: radial-gradient(farthest-side, transparent calc(100% - 7px), currentColor calc(100% - 6px)); animation: spin 1s linear infinite; }
+.dots { display: flex; gap: var(--size-space-200); }
+.dots span { width: 12px; height: 12px; border-radius: var(--size-radius-full); background: currentColor; animation: dot 900ms ease-in-out infinite; }
+.dots span:nth-child(2) { animation-delay: 140ms; }
+.dots span:nth-child(3) { animation-delay: 280ms; }
+
+.side { animation: popIn 260ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.foot { display: grid; grid-template-columns: 88px 112px 88px; justify-items: center; align-items: center; height: var(--size-space-1200); margin-top: var(--size-space-200); }
+.footRow { display: flex; align-items: center; justify-content: center; gap: var(--size-space-400); height: var(--size-space-1200); margin-top: var(--size-space-200); }
+/* Figma's Tertiary button has no side padding, V1's shared Button does (inline, so it needs !important). */
+.footRow button { padding-inline: 0 !important; }
+.label {
+  color: var(--semantic-color-text-secondary);
+  font-family: var(--type-scale-body-s-bold-font-family);
+  font-weight: var(--type-scale-body-s-bold-font-weight);
+  font-size: var(--type-scale-body-s-bold-font-size);
+  line-height: var(--type-scale-body-s-bold-line-height); letter-spacing: var(--type-scale-body-s-bold-letter-spacing);
+}
+
+/* A word under (or over) a round button is part of its target, and so is the
+   gap between them. */
+.tapLabel { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.foot .tapLabel { width: 100%; height: 100%; }
+.footRow .tapLabel { height: 100%; padding: 0 var(--size-space-400); }
+.foot .tapLabel::after, .footRow .tapLabel::after { content: ''; position: absolute; inset: calc(-1 * var(--size-space-200)) 0 0; }
+/* Up to the 56px side buttons: half of what the 112px circle leaves, plus the row gap. */
+.foot .tapLabelSide::after { top: calc(-1 * (28px + var(--size-space-200))); }
+.side:active { transform: scale(0.94); }
+
+/* Figma's waveform: 32 bars, 8-62px while recording, 4-31px in the take. The
+   height changes, not the scale, so every bar keeps its round ends. */
+.bars { --min: 8px; display: flex; align-items: center; gap: var(--size-space-100); height: calc(100% - 2px); }
+.bar { --v: 0; width: 5px; height: calc(var(--min) + (100% - var(--min)) * var(--v)); border-radius: var(--size-radius-full); background: var(--semantic-color-text-primary); transition: height 90ms linear; }
+.take { display: flex; align-items: center; gap: var(--size-space-300); height: 56px; padding: 0 var(--size-space-400) 0 var(--size-space-150); border-radius: var(--size-radius-full); background: var(--semantic-color-background-surface); animation: popIn 260ms cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.take .bars { --min: 4px; height: 31px; gap: 3px; }
+.take .bar { width: 3px; }
+.take .bar[data-played='true'] { background: var(--semantic-color-accent-brand-bold); }
+.play { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--size-radius-full); background: var(--semantic-color-accent-brand-bold); color: var(--semantic-color-accent-brand-on-bold); }
+.play svg { width: var(--size-icon-300); height: var(--size-icon-300); }
+
+/* ---- typing ---- */
+/* Always clear of the term card above it. */
+.typing { width: 100%; margin-top: auto; padding-top: var(--size-space-400); display: flex; flex-direction: column; gap: var(--size-space-300); }
+.field {
+  width: 100%;
+  height: 112px;
+  resize: none;
+  padding: var(--size-space-400);
+  border: var(--size-stroke-heavy-border) solid var(--semantic-color-border-default);
+  border-radius: var(--size-radius-600);
+  background: var(--semantic-color-background-input);
+  color: var(--semantic-color-text-primary);
+  font-family: var(--type-scale-body-m-regular-font-family);
+  font-size: var(--type-scale-body-m-regular-font-size);
+  line-height: var(--type-scale-body-m-regular-line-height); letter-spacing: var(--type-scale-body-m-regular-letter-spacing);
+  outline: none;
+}
+.field::placeholder { color: var(--semantic-color-text-secondary); }
+.field:focus { border-color: var(--semantic-color-border-focus); }
+
+/* ---- result sheet ---- */
+.sheet {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-space-400);
+  padding: var(--size-space-600) var(--size-space-400) var(--size-space-800);
+  border-radius: var(--size-radius-800) var(--size-radius-800) 0 0;
+  background: var(--semantic-color-background-surface);
+  color: var(--semantic-color-text-primary);
+  animation: sheetIn 460ms cubic-bezier(0.2, 1.15, 0.35, 1) both;
+}
+/* Covers the gap the overshoot opens under the sheet. */
+.sheet::after { content: ''; position: absolute; inset: 100% 0 auto; height: 40px; background: inherit; }
+.sheet[data-tone='win'] { background: var(--semantic-color-feedback-success-subtle); }
+.sheet[data-tone='hint'] { background: var(--semantic-color-pro-subtle); }
+.sheetHead { display: flex; align-items: center; gap: var(--size-space-300); }
+.sheetTitle { flex: 1; outline: none; font-size: var(--type-scale-headline-xl-font-size); line-height: var(--type-scale-headline-xl-line-height); }
+.sheet[data-tone='win'] .sheetTitle { color: var(--semantic-color-feedback-success-on-subtle); }
+.sheet[data-tone='hint'] .sheetTitle { color: var(--semantic-color-pro-on-subtle); }
+.badge { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--size-radius-full); animation: popIn 420ms cubic-bezier(0.2, 1.8, 0.4, 1) 180ms both; }
+.badge svg { width: var(--size-icon-300); height: var(--size-icon-300); }
+.sheet[data-tone='win'] .badge { background: var(--semantic-color-feedback-success-bold); color: var(--semantic-color-feedback-success-on-bold); }
+.sheet[data-tone='hint'] .badge { background: var(--semantic-color-pro-bold); color: var(--semantic-color-pro-on-bold); }
+.xp { display: flex; align-items: center; gap: var(--size-space-100); padding: var(--size-space-100) var(--size-space-300); border-radius: var(--size-radius-full); background: var(--semantic-color-accent-blue-bold); color: var(--semantic-color-accent-blue-on-bold); font-size: var(--type-scale-headline-s-font-size); line-height: var(--type-scale-headline-s-line-height); animation: popIn 420ms cubic-bezier(0.2, 1.8, 0.4, 1) 340ms both; }
+.eyebrow { margin: 0 0 var(--size-space-100); font-family: var(--type-scale-body-s-bold-font-family); font-weight: var(--type-scale-body-s-bold-font-weight); font-size: var(--type-scale-body-s-bold-font-size); line-height: var(--type-scale-body-s-bold-line-height); letter-spacing: var(--type-scale-body-s-bold-letter-spacing); color: var(--semantic-color-text-secondary); }
+.message { margin: 0; font-family: var(--type-scale-body-m-regular-font-family); font-weight: var(--type-scale-body-m-regular-font-weight); font-size: var(--type-scale-body-m-regular-font-size); line-height: var(--type-scale-body-m-regular-line-height); letter-spacing: var(--type-scale-body-m-regular-letter-spacing); overflow-wrap: anywhere; max-height: 120px; overflow-y: auto; }
+
+@keyframes cardIn { from { opacity: 0; transform: translateY(24px) scale(0.97); } }
+@keyframes halo { 0% { opacity: 0.4; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes pulse { 50% { opacity: 0.35; } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-9px); } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.6); } }
+@keyframes sheetIn { from { transform: translateY(100%); } }
+
+/* A little short: a long term takes one line, so the card keeps its margins. */
+@media (max-height: 820px) {
+  .term { font-size: var(--type-scale-headline-xl-font-size); line-height: var(--type-scale-headline-xl-line-height); }
+}
+
+/* Shorter phones: everything stays reachable, Knowie and the term give way. */
+@media (max-height: 760px) {
+  .card { padding: var(--size-space-400); }
+  /* The hint has to be readable whole, so the ask line gives way to it. */
+  .card:has(.hint) { gap: var(--size-space-200); padding: var(--size-space-300); }
+  .card:has(.hint) .ask { display: none; }
+  .hint { margin-top: 0; padding: var(--size-space-200) var(--size-space-300); }
+  /* The tallest sheet: lift the card clear of it. */
+  .frame[data-result='Hinted'] .stageInner { margin-top: 0; }
+  .waveRow { height: 56px; }
+  .status { margin-block: 0 var(--size-space-200); }
+  .dock { min-height: 0; padding-bottom: var(--size-space-200); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame *, .frame *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .frame[data-phase='recording'] .halo { transform: none; }
+}

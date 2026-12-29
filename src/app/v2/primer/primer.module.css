@@ -1,0 +1,85 @@
+/* Primer V2. Every colour, space, radius and type size binds a token; what has
+   none is in component-gaps.md under "Primer V2". */
+
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 390px;
+  height: min(844px, 100dvh);
+  overflow: hidden;
+  background: var(--semantic-color-background-page);
+}
+.main { display: flex; flex: 1; min-height: 0; flex-direction: column; align-items: center; }
+
+.title {
+  padding: 0 var(--size-space-400);
+  color: var(--semantic-color-text-primary);
+  font-size: var(--type-scale-display-m-font-size);
+  line-height: var(--type-scale-display-m-line-height);
+  text-align: center;
+  text-wrap: balance;
+  animation: titleIn 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/* Knowie climbs up from behind the sheet, once. */
+.hero { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; animation: climb 620ms cubic-bezier(0.2, 1.25, 0.35, 1) both; }
+
+.sheet {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-space-600);
+  padding: var(--size-space-600) var(--size-space-400) var(--size-space-800);
+  border-radius: var(--size-radius-800) var(--size-radius-800) 0 0;
+  background: var(--semantic-color-background-surface);
+}
+.sheet[data-denied='true'] { background: var(--semantic-color-pro-subtle); }
+
+.points { display: flex; flex-direction: column; gap: var(--size-space-300); margin: 0; padding: 0; list-style: none; }
+.point { display: flex; align-items: center; gap: var(--size-space-300); }
+.disc {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-illustration-500);
+  height: var(--size-illustration-500);
+  border-radius: var(--size-radius-full);
+  background: var(--disc);
+  color: var(--on-disc);
+}
+.icon { width: var(--size-icon-300); height: var(--size-icon-300); }
+.point[data-tone='brand'] { --disc: var(--semantic-color-accent-brand-bold); --on-disc: var(--semantic-color-accent-brand-on-bold); }
+.point[data-tone='magenta'] { --disc: var(--semantic-color-accent-magenta-bold); --on-disc: var(--semantic-color-accent-magenta-on-bold); }
+.point[data-tone='pro'], .point[data-tone='off'] { --disc: var(--semantic-color-pro-bold); --on-disc: var(--semantic-color-pro-on-bold); }
+.text {
+  flex: 1;
+  margin: 0;
+  color: var(--semantic-color-text-primary);
+  font-family: var(--type-scale-body-m-regular-font-family);
+  font-weight: var(--type-scale-body-m-regular-font-weight);
+  font-size: var(--type-scale-body-m-regular-font-size);
+  line-height: var(--type-scale-body-m-regular-line-height);
+  letter-spacing: var(--type-scale-body-m-regular-letter-spacing);
+}
+.actions { display: flex; flex-direction: column; gap: var(--size-space-200); }
+
+@keyframes titleIn { from { opacity: 0; transform: translateY(12px); } }
+@keyframes climb { from { transform: translateY(70%); } }
+
+@media (max-height: 800px) {
+  .title { font-size: var(--type-scale-display-s-font-size); line-height: var(--type-scale-display-s-line-height); }
+}
+@media (max-height: 740px) {
+  .title { font-size: var(--type-scale-headline-xl-font-size); line-height: var(--type-scale-headline-xl-line-height); }
+  .sheet { gap: var(--size-space-400); padding: var(--size-space-400) var(--size-space-400) var(--size-space-400); }
+  .points { gap: var(--size-space-200); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame, .frame * { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+}
