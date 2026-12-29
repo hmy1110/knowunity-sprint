@@ -17,21 +17,25 @@
 }
 
 /* ---- backdrop ---- */
+/* Figma's Glow: a 560x240 ellipse centred on the bottom edge, layer blur 150
+   (a CSS blur of half that). 26% at rest, about 55% while someone speaks. */
 .glow {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  bottom: -136px;
   z-index: -1;
+  width: 560px;
+  height: 240px;
+  margin-left: -280px;
+  border-radius: 50%;
+  background: var(--semantic-color-accent-brand-bold);
+  filter: blur(75px);
   opacity: 0;
   transition: opacity 500ms ease-out;
   pointer-events: none;
 }
-.glowVoice {
-  background: radial-gradient(120% 62% at 50% 104%, color-mix(in srgb, var(--semantic-color-accent-brand-bold) 62%, transparent), transparent 72%);
-}
-.frame[data-phase='idle'] .glowVoice { opacity: 0.28; }
-.frame[data-phase='recording'] .glowVoice { opacity: calc(0.72 + var(--level) * 0.28); transition-duration: 120ms; }
-.frame[data-phase='ready'] .glowVoice { opacity: 0.4; }
-.frame[data-phase='processing'] .glowVoice { opacity: 0.4; }
+.frame[data-phase='idle'] .glow, .frame[data-phase='ready'] .glow, .frame[data-phase='processing'] .glow { opacity: 0.26; }
+.frame[data-phase='recording'] .glow { opacity: calc(0.45 + var(--level) * 0.2); transition-duration: 120ms; }
 
 /* ---- stage: Knowie over the term card ---- */
 .stage {

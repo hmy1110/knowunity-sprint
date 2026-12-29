@@ -420,7 +420,7 @@ function SessionV2() {
   return (
     <div className="flex min-h-dvh items-center justify-center" style={{ background: 'var(--semantic-color-background-page)' }}>
       <div ref={frameRef} className={s.frame} data-phase={phase} data-result={result ?? undefined} onClickCapture={dropDoubleTap}>
-        <div className={`${s.glow} ${s.glowVoice}`} />
+        <div className={s.glow} />
 
         <StatusBar />
         <AppBar variant="leftIconButtonOnly" leftIcon={CLOSE} leftLabel="Close" onLeftClick={() => router.push('/v2')}>
