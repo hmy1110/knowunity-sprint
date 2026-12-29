@@ -17,6 +17,17 @@ Mocked iOS prototype of a voice-in / text-out active-recall step, built in Next.
 - Design a distinct visual for each of `idle → recording → processing → result`.
 - Run `npm run check:tokens` after building anything. It fails on a raw hex color, a `var()` fallback, or a `--color-primitives-*` read in `src/` outside comments. It also fails on a new unrecorded deviation: an `rgba()`/`hsla()` literal, a hard-coded `font-family`, a `font-stretch` other than `normal`, or a px literal equal to a token value. Record a deliberate one with `[gap:<id>]` in a comment at the site and the same tag in its `component-gaps.md` entry.
 
+## V1 and V2
+
+Two versions live side by side so they can be compared. Everything in this file applies to both, except where this section says otherwise.
+
+- **V1 is frozen**: `/`, `/primer`, `/session`, `/summary`, the shared `src/components/` and `src/lib/`, V1 copy, and every Figma page not marked V2. Don't change any of it, even for an obvious fix. If V2 needs a shared file changed, ask Mia first or copy it under `src/app/v2/`.
+- **V2 is the visual redesign**: `/v2`, `/v2/primer`, `/v2/session`, `/v2/summary`. The loop never leaves `/v2`. It reads the same recorded session and follows the same recall rules as V1.
+- V2 in Figma: "Mascot & components V2" (`13830:11606`) and "Screen & flow V2" (`13830:11607`). Work only on these two pages.
+- Mia approved V2 going past V1's Figma frames and building parts inline, in `src/app/v2/`. Token rules still hold, and each gap or deviation is logged in the V2 sections of `component-gaps.md`.
+- V2 look: headlines and main buttons in Greed Condensed Heavy. A button is an opaque fill or text only, never translucent. No glow behind Knowie; the glow behind the mic stays.
+- After any V2 CSS edit, screenshot every state of that screen again.
+
 ## Never
 
 - Never invent a token value or a new component. Say what's missing, let Mia decide.
@@ -42,6 +53,7 @@ When working on UI, use the storybook tools to read the component library before
 - `reference/*.PNG` — 30 screenshots of the real flow, explain-out-loud is 20-28. When matching real behavior or copy.
 - `public/images/*.svg` — Knowie expressions. When a screen needs a mascot state.
 - `src/app/` — `page.tsx` root screen, `layout.tsx` shell and fonts, `globals.css` Tailwind entry and theme vars.
+- `src/app/v2/` — the V2 screens, with what they share (Knowie, the main button, microphone handling) in `_shared/`.
 - `src/lib/recall-session.ts` — the recorded session (results per term, review results), the term data, and the rules that derive Summary, BLAZING and the study plan state from it.
 - `.claude/skills/` — `ux-designer` flows, `ui-designer` visual craft, `ux-motion` transitions, `interactive-prototype` clickable build.
 - `package.json` — `npm run dev | build | start | lint | tokens | check:tokens`. `style-dictionary.config.mjs` — token build config. `scripts/check-tokens.mjs` — `check:tokens` fails on a raw hex color, a `var()` fallback, or a primitive color read in `src/` outside comments, and on unrecorded deviations (see "Always true"). `scripts/check-tokens.baseline.json` counts the deviations that predate that check; a file may not exceed its count. `tsconfig.json` — `@/*` maps to `./src/*`.

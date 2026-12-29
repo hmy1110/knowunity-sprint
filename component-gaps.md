@@ -393,3 +393,51 @@ Two scorecard-04 findings are the current Knowie design system's own behaviour, 
 - **What differs from Primer's copy, deliberately.** The appBar keeps *this run's* real progress and XP rather than Primer's hardcoded `progress="25"` and `8`. The `Steps` row is dropped, because Primer-micDenied has none — which also means Skip is unreachable while the screen is up; the two buttons are the whole screen. Rendered as a real branch rather than an overlay, so the mic, Skip and the text fallbacks leave the DOM instead of sitting focusable behind it.
 - **Where the buttons go.** "Turn on my microphone" asks again; granted returns the student to the exact subState the tap came from (held in `deniedFromRef`) and stops the probe stream rather than starting a take for them — the permission sheet is a modal interruption and a recording that began behind it would be a surprise. Refused again stays put, the same as Primer's own retry. "Continue with text" makes the same switch "Type instead" makes, so the typed path picks this term up where the voice path stalled and stays typed for the terms after it (the input mode sticks, per 2026-09-21).
 - **Not in Figma.** Figma has one micDenied frame and it lives on the Primer. This is that frame's content shown on a route Figma never drew it for. The mascot's 120x120 box and 105x19 plinth are Primer's literals reproduced verbatim and left unbound for the same reason Primer's and Summary's own copies are.
+
+## Session V2 (`/v2/session`, built 2026-12-28, per Mia)
+
+A visual redesign on its own route; `/session` is untouched. Mia approved going past the current Figma frames for it. Everything below is inline in `src/app/v2/session/`, not a shared component yet.
+
+- **`[gap:v2-condensed-heavy]` — headlines and main buttons use Greed Condensed Heavy** (`font-stretch: 75%`, weight 900), the style ✨ Example Screens uses for "Perfect lesson!" and its buttons. `tokens.json` has no width token and no Condensed text style, and `docs/sprint-context.md` pins Standard everywhere, so this is a deliberate exception for V2 only. The buttons' 24px size also has no type token.
+- **`[gap:v2-disabled-bevel]` — the main button's Disabled state is V1's, per Mia 2026-12-28.** Fill is the opaque `background/surface` (it was `interactive/disabled`, 10% white, which let the glow show through), label `text/disabled`, and V1's `rgba(0,0,0,0.15)` bottom edge, which has no token in V1 either. Same change in Figma on `ctaButton V2`, Tone=Disabled (13834:12169).
+- **The main button's Quiet tone is text only, per Mia 2026-12-28.** She hid its fill in Figma (`ctaButton V2`, Tone=Quiet, 13835:15235), so "Redo", "I can’t talk right now", "Continue with text" and Summary's "Continue" have no pill on any V2 screen. The 60px box stays as the tap area.
+- **V2 component cleanup, per Mia 2026-12-28.** `ctaButton V2` and `recordButton V2` have Pressed and Focus variants in Figma, matching the code. Pressed now drops the raised edge and uses `interactive/primaryActive` (white buttons), the `interactive/pressed` overlay (green, violet) or `text/secondary` (Quiet). "Redo" carries V1's redo arrow, because on the finished card it is the only action and read as a label. A locked topic node has V1's dark bottom edge (`[gap:v2-disabled-bevel]`), not a lighter one. Two corner values stay unbound for lack of a token: 28px (`statusCard V2` rows) and 22px (`statBox V2`), each the outside corner less its edge.
+- **Built inline, no component:** the 112px record button (`MicButton` is 56px and changes size between states), the live waveform and the take player, the result sheet (Figma has a Bottom-sheet, code has none), the green Continue (`Button` has no success variant), the burst.
+- **No motion tokens exist.** Durations and curves are literals in `session.module.css`. All of it is switched off under `prefers-reduced-motion`.
+- **Glow colour** (behind the mic only) is `color-mix()` of a semantic token with transparent; there is no glow or gradient token. Mia removed every glow behind Knowie on 2026-12-28.
+- **`[gap:v2-mic-fallback]` — three microphone failures V1 does not handle** (`src/app/v2/_shared/mic.ts`, 2026-12-28). (1) A browser that records Opus but can't play it, such as VS Code's, gets the take as WAV, so replay works. (2) A default mic that delivers pure silence, such as a virtual audio device, is swapped for the computer's own. (3) If that is silent too, or an allowed mic doesn't answer within 4 seconds, Session opens the typing screen and Primer shows its denied state. Both then read "We can’t hear your microphone" (approved by Mia 2026-12-28; in Figma since then as Primer V2 04, 13842:18366, and Session V2 13, 13842:18418); "Microphone access is off" is kept for a real refusal. Primer's sheet then says "Check which microphone is selected, or keep going with text." with a "Try again" button (also approved by Mia 2026-12-28). V1 has none of this and stays as it is.
+- **New mascot files:** `public/images/giggling.svg` and `excited.svg`, exported from the Homie Cards 9003:19709 and 9003:19708. V2 loads them directly, `MascotSlot`'s pose list is unchanged.
+- **Differs from V1:** the XP goal badge is dropped from the top bar and "+2 XP" appears on a Recalled result; Revealed is neutral, not red; a denied mic opens the typing screen with the alert instead of the full Primer-micDenied screen; there is no review run (Summary still opens V1's).
+
+## Summary V2 (`/v2/summary`, built 2026-12-28, per Mia)
+
+The Summary that follows Session V2. Same record, numbers and derived copy as `/summary` (`src/lib/recall-session.ts`); `/summary` is untouched. Inline in `src/app/v2/summary/`.
+
+- **`ScoreBreakdown`, `Table` and `TermResultList` are not used.** V1 tells the result five times (percent, bar, legend, table, explanations). V2 tells it twice: the score card, then one card per status holding its terms, after the real app's "Here's how it went" (`reference/26`, `27`). The percent stays as the line under the headline; the bar, the per-status counts and the `Tag` pills are gone.
+- **Built inline, no component:** the score card, the status card. The stat boxes are V1's `sessionStats` pattern with its three icons copied to `statIcons.tsx`, so V1's file stays unchanged.
+- **Revealed is a light card and Skipped a grey one**, not red and grey, matching Session V2's neutral Revealed. Needs Mia's OK if it is to replace V1.
+- **Knowie's pose follows the headline tier:** giggling (all), excited (more than half), approving (some), standby (none, so a poor run is not met with a sour face). V1 always shows `standby`.
+- **The reflection starts with a capital** because it now stands on its own line; V1 runs it on after the term name.
+- **24px Condensed Heavy** on the status titles and stat numbers has no type token, the same gap as Session V2's buttons.
+- **Shared by both V2 screens, in `src/app/v2/_shared/`:** the condensed text style, the main button, Knowie peeking over a card. Kept out of `src/components/` and Storybook until the V2 direction is settled.
+- **Session V2 gained the review run** (`/v2/session?review=1`), because "Review what you missed" would otherwise drop back into V1. Same rules as V1's. Its Recalled result reads "Recalled on review" and it ends at `/v2/summary?variant=review`. This supersedes "there is no review run" above. Back, Close and Continue go to Home V2 (below).
+
+## Home V2 (`/v2`, built 2026-12-28, per Mia)
+
+The study plan in V2. Same three states, labels, copy and record as `/`, which is untouched. The whole V2 loop now stays in V2.
+
+- **"Speak" opens `/v2/primer`** (built 2026-12-28, below), as V1's opens `/primer`. "Redo" still goes straight to Session, as in V1.
+- **`[gap:v2-palette-icon]` — the subject icon is drawn here**, after the pink palette in the real app (`reference/28`). Figma has only the 🎨 emoji. The 🔥 emoji is replaced with Figma's own `Fire` illustration (3264:93583).
+- **`[gap:v2-home-inline]` — built inline, no component:** the topic disc (`TopicNode` is a ring), the recall card, the four-segment progress (one per term), the section divider and the tab bar (24px avatar, as V1).
+- **Differs from V1:** the 2px gold outline Mia added on 2026-09-21 to mark the next step is gone, because Knowie and the full-width button mark it now; the exam-score chip is a plain line (the XXS chip sets 8px text); the count reads "1 of 4", not "1 OF 4"; the page scrolls; the calendar and target glyphs beside "In 1 day" and "Grade Goal: A" are dropped.
+- **Still decoration, as in V1:** the kebab, the subject chevron, the topic nodes and the tab bar.
+
+## Primer V2 (`/v2/primer`, built 2026-12-28, per Mia)
+
+The Primer in V2. Same two states and destinations as `/primer`, which is untouched, and the same copy but for the two lines noted below. "Speak" on `/v2` opens it; both text exits open `/v2/session?entry=text`, which Session V2 now reads as V1's does.
+
+- **`[gap:v2-primer-still-off]` — a second refusal had no visible answer.** Once the browser has blocked the mic, "Turn on my microphone" fails at once and V1's screen does not change, so the button looks dead. Here the title becomes "Microphone access is still off" and Knowie tilts again. That title is new copy, not in Figma.
+- **`[gap:v2-primer-mic-off]` — the slashed microphone is drawn here.** The file has no mic-off icon; it is Session V2's mic with a slash.
+- **Built inline, no component:** the icon disc and its row, the bottom sheet (same shape as Session V2's result sheet), and Knowie at 280px (`KnowiePeek size="L"`; `MascotSlot` stops at 120px). Sizes 280/240/200 follow the screen height and have no token.
+- **Differs from V1:** the denied state keeps the back arrow and has no progress bar or XP badge, since no term has started; its inline alert is the title now, and the 32px sentence is body text beside the slashed mic; the mascot's ground shadow is gone because Knowie stands behind the sheet. The stream opened to ask for permission is closed again (V1 leaves it open).
+- **Copy fix, per Mia 2026-12-28:** the third point reads "Explaining out loud helps you score up to 20% higher on exams". V1 and its Figma frame keep "Explain out loud helps…".
