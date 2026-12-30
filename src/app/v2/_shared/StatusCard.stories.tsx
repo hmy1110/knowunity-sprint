@@ -17,5 +17,5 @@ const terms = (...ids: number[]) => ids.map((id) => ({ name: TERMS[id].name, mea
 
 export const Recalled: Story = { args: { status: 'Recalled', title: 'Recalled on your own', terms: terms(0, 3) } }
 export const Hinted: Story = { args: { status: 'Hinted', title: 'Needed a hint', terms: terms(1), note: STATUS_NOTE.Hinted } }
-export const Revealed: Story = { args: { status: 'Revealed', title: 'Revealed', terms: terms(2), note: STATUS_NOTE.Revealed } }
+export const Revealed: Story = { args: { status: 'Revealed', title: 'Revealed', terms: terms(2, 3), note: STATUS_NOTE.Revealed } }
 export const Skipped: Story = { args: { status: 'Skipped', title: 'Skipped', terms: terms(3), note: STATUS_NOTE.Skipped } }
