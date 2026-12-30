@@ -1,6 +1,6 @@
 /* V2 of the recall loop. Every colour, space, radius and type size binds a
    token. What has no token is recorded in component-gaps.md under
-   "Session V2": the 112px mic, the glow mixes, motion. What Summary V2 uses
+   "Session V2": the 112px mic, the 56px term, the glow mixes, motion. What Summary V2 uses
    too (type, Knowie, the main button) is in ../_shared/shared.module.css. */
 
 .frame {
@@ -36,6 +36,9 @@
 }
 .frame[data-phase='idle'] .glow, .frame[data-phase='ready'] .glow, .frame[data-phase='processing'] .glow { opacity: 0.26; }
 .frame[data-phase='recording'] .glow { opacity: calc(0.45 + var(--level) * 0.2); transition-duration: 120ms; }
+
+/* Figma's Skip is a 48px box with no side padding (V1's shared Button sets it inline). */
+.steps button { width: var(--size-space-1200); padding-inline: 0 !important; }
 
 /* ---- stage: Knowie over the term card ---- */
 .stage {
@@ -74,7 +77,7 @@
 }
 .term {
   color: var(--semantic-color-text-primary);
-  font-size: var(--type-scale-display-s-font-size);
+  font-size: 56px; /* [gap:v2-term-size] */
   line-height: var(--type-scale-display-s-line-height);
   text-wrap: balance;
 }
@@ -106,13 +109,13 @@
   min-height: 304px;
 }
 .frame[data-phase='result'] .dock { opacity: 0; transition: opacity 160ms ease-out; }
-.waveRow { height: 64px; display: flex; align-items: center; justify-content: center; }
+.waveRow { height: 56px; display: flex; align-items: center; justify-content: center; }
 .status {
   display: flex;
   align-items: center;
   gap: var(--size-space-200);
   height: var(--size-space-600);
-  margin: var(--size-space-200) 0 var(--size-space-400);
+  margin: var(--size-space-400) 0;
   color: var(--semantic-color-text-primary);
   font-family: var(--type-scale-body-m-bold-font-family);
   font-weight: var(--type-scale-body-m-bold-font-weight);
@@ -154,7 +157,8 @@
   width: 100%;
   height: 112px;
   resize: none;
-  padding: var(--size-space-400);
+  /* Figma draws the border inside the 16px. */
+  padding: calc(var(--size-space-400) - var(--size-stroke-heavy-border));
   border: var(--size-stroke-heavy-border) solid var(--semantic-color-border-default);
   border-radius: var(--size-radius-600);
   background: var(--semantic-color-background-input);
@@ -185,7 +189,6 @@
   .hint { padding: var(--size-space-200) var(--size-space-300); }
   /* The tallest sheet: lift the card clear of it. */
   .frame[data-result='Hinted'] .stageInner { margin-top: 0; }
-  .waveRow { height: 56px; }
   .status { margin-block: 0 var(--size-space-200); }
   .dock { min-height: 0; padding-bottom: var(--size-space-200); }
 }

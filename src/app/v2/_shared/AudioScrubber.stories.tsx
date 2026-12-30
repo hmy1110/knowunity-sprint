@@ -7,7 +7,7 @@ const meta = {
   component: AudioScrubber,
   tags: ['autodocs'],
   parameters: { docs: { description: { component: `The live waveform while recording, then the player for the take. V1’s \`AudioScrubber\` has Default and Playing with a fixed drawing; here the bars come from the real recording, played bars change colour, and Recording is new. These stories use a fixed sample take.` } } },
-  decorators: [(Story) => <div style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Story /></div>],
+  decorators: [(Story) => <div style={{ height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Story /></div>],
 } satisfies Meta<typeof AudioScrubber>
 
 export default meta
