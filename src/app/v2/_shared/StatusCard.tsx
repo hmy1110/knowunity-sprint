@@ -10,7 +10,7 @@ interface StatusCardProps {
   status: Status
   title: string
   terms: { name: string; meaning: string }[]
-  /** One line under every term, such as what to do next. */
+  /** Shown once, under the title, such as what to do next. */
   note?: string
   /** Milliseconds before it rises in. */
   delay?: number
@@ -25,12 +25,12 @@ export function StatusCard({ status, title, terms, note, delay = 0, className = 
         <span className={s.groupIcon}>{ICON[status]}</span>
         {title}
       </h2>
+      {note && <p className={s.note}>{note}</p>}
       <ul className={s.rows}>
         {terms.map((term) => (
           <li key={term.name} className={s.row}>
             <p className={s.term}>{term.name}</p>
             <p className={s.meaning}>{term.meaning}</p>
-            {note && <p className={s.note}>{note}</p>}
           </li>
         ))}
       </ul>

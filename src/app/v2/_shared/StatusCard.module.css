@@ -46,7 +46,9 @@
   line-height: var(--type-scale-body-s-regular-line-height);
   letter-spacing: var(--type-scale-body-s-regular-letter-spacing);
 }
-.note { margin-top: var(--size-space-200); color: var(--semantic-color-text-secondary); }
+/* Once per card, between the title and the rows. */
+.note { padding: 0 var(--size-space-300) var(--size-space-200); }
+.group[data-status='Skipped'] .note { color: var(--semantic-color-text-secondary); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(24px) scale(0.97); } }
 

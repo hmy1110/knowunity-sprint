@@ -7,7 +7,8 @@
   gap: var(--size-space-400);
   padding: var(--size-space-600) var(--size-space-400) var(--size-space-800);
   border-radius: var(--size-radius-800) var(--size-radius-800) 0 0;
-  background: var(--semantic-color-background-surface);
+  /* Darker than the term card above it. */
+  background: var(--semantic-color-background-input);
   color: var(--semantic-color-text-primary);
   animation: sheetIn 460ms cubic-bezier(0.2, 1.15, 0.35, 1) both;
 }

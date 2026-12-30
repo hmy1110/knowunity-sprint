@@ -1,6 +1,6 @@
-/* Figma's waveform: 32 bars, 8-62px while recording, 4-31px in the take. The
+/* Figma's waveform: 32 bars, 7-56px while recording, 4-31px in the take. The
    height changes, not the scale, so every bar keeps its round ends. */
-.bars { --min: 8px; display: flex; align-items: center; gap: var(--size-space-100); height: calc(100% - 2px); }
+.bars { --min: 7px; display: flex; align-items: center; gap: var(--size-space-100); height: 100%; }
 .bar { --v: 0; width: 5px; height: calc(var(--min) + (100% - var(--min)) * var(--v)); border-radius: var(--size-radius-full); background: var(--semantic-color-text-primary); transition: height 90ms linear; }
 .take { display: flex; align-items: center; gap: var(--size-space-300); height: 56px; padding: 0 var(--size-space-400) 0 var(--size-space-150); border-radius: var(--size-radius-full); background: var(--semantic-color-background-surface); animation: popIn 260ms cubic-bezier(0.2, 1.2, 0.4, 1) both; }
 .take .bars { --min: 4px; height: 31px; gap: 3px; }

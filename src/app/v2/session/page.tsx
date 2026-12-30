@@ -26,7 +26,7 @@ import {
 } from '@/lib/recall-session'
 import { AudioScrubber, BAR_COUNT } from '../_shared/AudioScrubber'
 import { CtaButton } from '../_shared/CtaButton'
-import { CLOSE, MIC, REDO } from '../_shared/icons'
+import { CLOSE, PLAY_PAUSE, REDO } from '../_shared/icons'
 import { KnowiePeek, type KnowieAct, type KnowiePose as Pose } from '../_shared/KnowiePeek'
 import { RecordButton } from '../_shared/RecordButton'
 import { ResultSheet } from '../_shared/ResultSheet'
@@ -413,7 +413,7 @@ function SessionV2() {
           </div>
         </AppBar>
         <div className="shrink-0" style={{ padding: '0 var(--size-space-400)' }}>
-          <Steps current={pos + 1} total={run.length} onSkip={skip} skipDisabled={!canSkip} />
+          <Steps className={s.steps} current={pos + 1} total={run.length} onSkip={skip} skipDisabled={!canSkip} />
         </div>
 
         <main className={s.stage}>
@@ -478,7 +478,7 @@ function SessionV2() {
                 />
                 {phase === 'ready' && (
                   <span className={s.side} style={{ gridColumn: 3, gridRow: 1 }}>
-                    <ButtonIcon variant="Secondary" size="L" id="resume" icon={MIC} label="Resume" onClick={resume} />
+                    <ButtonIcon variant="Secondary" size="L" id="resume" icon={PLAY_PAUSE} label="Resume" onClick={resume} />
                   </span>
                 )}
               </div>
