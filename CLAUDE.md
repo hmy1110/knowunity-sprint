@@ -53,7 +53,7 @@ When working on UI, use the storybook tools to read the component library before
 - `reference/*.PNG` — 30 screenshots of the real flow, explain-out-loud is 20-28. When matching real behavior or copy.
 - `public/images/*.svg` — Knowie expressions. When a screen needs a mascot state.
 - `src/app/` — `page.tsx` root screen, `layout.tsx` shell and fonts, `globals.css` Tailwind entry and theme vars.
-- `src/app/v2/` — the V2 screens, with what they share (Knowie, the main button, microphone handling) in `_shared/`.
+- `src/app/v2/` — the V2 screens, with their components (stories under `V2/` in Storybook) and microphone handling in `_shared/`.
 - `src/lib/recall-session.ts` — the recorded session (results per term, review results), the term data, and the rules that derive Summary, BLAZING and the study plan state from it.
 - `.claude/skills/` — `ux-designer` flows, `ui-designer` visual craft, `ux-motion` transitions, `interactive-prototype` clickable build.
 - `package.json` — `npm run dev | build | start | lint | tokens | check:tokens`. `style-dictionary.config.mjs` — token build config. `scripts/check-tokens.mjs` — `check:tokens` fails on a raw hex color, a `var()` fallback, or a primitive color read in `src/` outside comments, and on unrecorded deviations (see "Always true"). `scripts/check-tokens.baseline.json` counts the deviations that predate that check; a file may not exceed its count. `tsconfig.json` — `@/*` maps to `./src/*`.

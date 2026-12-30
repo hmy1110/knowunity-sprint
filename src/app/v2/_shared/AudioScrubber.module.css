@@ -1,0 +1,24 @@
+/* Figma's waveform: 32 bars, 8-62px while recording, 4-31px in the take. The
+   height changes, not the scale, so every bar keeps its round ends. */
+.bars { --min: 8px; display: flex; align-items: center; gap: var(--size-space-100); height: calc(100% - 2px); }
+.bar { --v: 0; width: 5px; height: calc(var(--min) + (100% - var(--min)) * var(--v)); border-radius: var(--size-radius-full); background: var(--semantic-color-text-primary); transition: height 90ms linear; }
+.take { display: flex; align-items: center; gap: var(--size-space-300); height: 56px; padding: 0 var(--size-space-400) 0 var(--size-space-150); border-radius: var(--size-radius-full); background: var(--semantic-color-background-surface); animation: popIn 260ms cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.take .bars { --min: 4px; height: 31px; gap: 3px; }
+.take .bar { width: 3px; }
+.take .bar[data-played='true'] { background: var(--semantic-color-accent-brand-bold); }
+.play { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--size-radius-full); background: var(--semantic-color-accent-brand-bold); color: var(--semantic-color-accent-brand-on-bold); }
+.play svg { width: var(--size-icon-300); height: var(--size-icon-300); }
+.play:focus-visible { outline: 3px solid var(--semantic-color-border-focus); outline-offset: 3px; }
+.time {
+  color: var(--semantic-color-text-secondary);
+  font-family: var(--type-scale-body-s-bold-font-family);
+  font-weight: var(--type-scale-body-s-bold-font-weight);
+  font-size: var(--type-scale-body-s-bold-font-size);
+  line-height: var(--type-scale-body-s-bold-line-height); letter-spacing: var(--type-scale-body-s-bold-letter-spacing);
+}
+
+@keyframes popIn { from { opacity: 0; transform: scale(0.6); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .take, .bar { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

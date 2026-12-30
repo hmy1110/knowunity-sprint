@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { AppBar } from '@/components/AppBar/AppBar'
 import { Button } from '@/components/Button/Button'
@@ -24,7 +24,12 @@ import {
   useMounted,
   type Status,
 } from '@/lib/recall-session'
+import { AudioScrubber, BAR_COUNT } from '../_shared/AudioScrubber'
+import { CtaButton } from '../_shared/CtaButton'
+import { CLOSE, MIC, REDO } from '../_shared/icons'
 import { KnowiePeek, type KnowieAct, type KnowiePose as Pose } from '../_shared/KnowiePeek'
+import { RecordButton } from '../_shared/RecordButton'
+import { ResultSheet } from '../_shared/ResultSheet'
 import shared from '../_shared/shared.module.css'
 import { isRefused, MIC_OFF, MIC_UNHEARD, openMic, wavFallback } from '../_shared/mic'
 import s from './session.module.css'
@@ -62,29 +67,9 @@ const PHASE_POSE: Record<Exclude<Phase, 'result'>, Pose> = {
 const RESULT_ACT: Record<Result, KnowieAct> = { Recalled: 'hop', Hinted: 'tilt', HintedRecalled: 'hop', Revealed: 'breathe' }
 const PHASE_ACT: Record<Exclude<Phase, 'result'>, KnowieAct> = { idle: 'breathe', recording: 'listen', ready: 'breathe', processing: 'ponder' }
 
-const BAR_COUNT = 32
 const SAMPLE_MS = 70
 const DOUBLE_TAP_MS = 400
 const FLAT = Array.from({ length: BAR_COUNT }, () => 0)
-
-const svg = (children: ReactNode) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden width="100%" height="100%">
-    {children}
-  </svg>
-)
-const CLOSE = svg(<path d="M6 6l12 12M18 6L6 18" strokeWidth="2" />)
-const MIC = svg(
-  <>
-    <rect x="8.6" y="2" width="6.8" height="12.4" rx="3.4" fill="currentColor" stroke="none" />
-    <path d="M5 10.6v.6a7 7 0 0 0 14 0v-.6M12 18.4V22M8.8 22h6.4" />
-  </>,
-)
-const SEND = svg(<path d="M12 20V4.5M5 11.2L12 4.2l7 7" strokeWidth="3" />)
-const REDO = svg(<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 3.6v4h4" />)
-const CHECK = svg(<path d="M5 12.6l4.6 4.6L19.4 7" strokeWidth="3.2" />)
-const HINT_MARK = svg(<path d="M12 5.5v8M12 18.4v.1" strokeWidth="3.4" />)
-const PLAY = svg(<path d="M8 5.6v12.8L18.4 12z" fill="currentColor" />)
-const PAUSE = svg(<path d="M8.5 6v12M15.5 6v12" strokeWidth="3.4" />)
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
 
@@ -121,7 +106,6 @@ function resample(history: number[]): number[] {
     return history[from] + ((history[from + 1] ?? history[from]) - history[from]) * (at - from)
   })
 }
-const barStyle = (value: number) => ({ '--v': value.toFixed(3) }) as CSSProperties
 
 function SessionV2() {
   const router = useRouter()
@@ -452,24 +436,10 @@ function SessionV2() {
           {mode === 'voice' ? (
             <>
               <div className={s.waveRow}>
-                {phase === 'recording' && (
-                  <div ref={barsRef} className={s.bars} aria-hidden>
-                    {FLAT.map((_, i) => (
-                      <span key={i} className={s.bar} />
-                    ))}
-                  </div>
-                )}
+                {phase === 'recording' && <AudioScrubber state="Recording" barsRef={barsRef} />}
                 {phase === 'ready' && take && (
-                  <div className={s.take}>
-                    <button type="button" className={s.play} aria-label={isPlaying ? 'Pause recording' : 'Play recording'} onClick={togglePlay}>
-                      {isPlaying ? PAUSE : PLAY}
-                    </button>
-                    <div className={s.bars} aria-hidden>
-                      {take.bars.map((value, i) => (
-                        <span key={i} className={s.bar} data-played={i / BAR_COUNT < playedTo} style={barStyle(value)} />
-                      ))}
-                    </div>
-                    <span className={s.label}>{clock(seconds)}</span>
+                  <>
+                    <AudioScrubber state={isPlaying ? 'Playing' : 'Default'} bars={take.bars} playedTo={playedTo} time={clock(seconds)} onToggle={togglePlay} />
                     <audio
                       ref={audioRef}
                       src={take.url}
@@ -478,7 +448,7 @@ function SessionV2() {
                       onTimeUpdate={(event) => setPlayedTo(event.currentTarget.currentTime / Math.max(seconds, 0.1))}
                       onEnded={() => setPlayedTo(0)}
                     />
-                  </div>
+                  </>
                 )}
               </div>
 
@@ -499,32 +469,13 @@ function SessionV2() {
                     <ButtonIcon variant="Secondary" size="L" id="redo" icon={REDO} label="Redo" onClick={redo} />
                   </span>
                 )}
-                <div className={s.circleWrap} style={{ gridRow: 1 }}>
-                  <span className={s.halo} />
-                  <span className={s.halo} />
-                  {phase === 'recording' ? (
-                    <button id="circle" type="button" className={s.circle} data-look="stop" aria-label="Tap to stop" onClick={stop}>
-                      <span className={s.stop} />
-                    </button>
-                  ) : phase === 'ready' ? (
-                    <button id="circle" type="button" className={s.circle} aria-label="Send" onClick={send}>
-                      {SEND}
-                    </button>
-                  ) : phase === 'processing' ? (
-                    <div className={s.circle} data-look="busy">
-                      <span className={s.orbit} />
-                      <span className={s.dots}>
-                        <span />
-                        <span />
-                        <span />
-                      </span>
-                    </div>
-                  ) : (
-                    <button id="circle" type="button" className={s.circle} aria-label={isRetry ? 'Try again' : 'Tap to speak'} onClick={startRecording}>
-                      {MIC}
-                    </button>
-                  )}
-                </div>
+                <RecordButton
+                  id="circle"
+                  className={s.circleCell}
+                  look={phase === 'recording' ? 'stop' : phase === 'ready' ? 'send' : phase === 'processing' ? 'busy' : 'mic'}
+                  label={phase === 'recording' ? 'Tap to stop' : phase === 'ready' ? 'Send' : isRetry ? 'Try again' : 'Tap to speak'}
+                  onClick={phase === 'recording' ? stop : phase === 'ready' ? send : startRecording}
+                />
                 {phase === 'ready' && (
                   <span className={s.side} style={{ gridColumn: 3, gridRow: 1 }}>
                     <ButtonIcon variant="Secondary" size="L" id="resume" icon={MIC} label="Resume" onClick={resume} />
@@ -568,9 +519,9 @@ function SessionV2() {
                 readOnly={phase !== 'idle'}
                 onChange={(event) => setTyped(event.target.value)}
               />
-              <button type="submit" className={`${shared.display} ${shared.cta}`} disabled={!typed.trim() || phase !== 'idle'}>
+              <CtaButton type="submit" disabled={!typed.trim() || phase !== 'idle'}>
                 {phase === 'processing' ? 'Knowie is thinking…' : 'Submit'}
-              </button>
+              </CtaButton>
               <div className={s.footRow} style={{ marginTop: 0 }}>
                 {phase === 'idle' && (
                   <>
@@ -584,23 +535,10 @@ function SessionV2() {
         </div>
 
         {phase === 'result' && result && (
-          <section className={s.sheet} data-tone={tone} aria-labelledby="result-title">
-            <div className={s.sheetHead}>
-              {tone !== 'plain' && <span className={s.badge}>{tone === 'win' ? CHECK : HINT_MARK}</span>}
-              <h2 id="result-title" ref={titleRef} tabIndex={-1} className={`${shared.display} ${s.sheetTitle}`}>
-                {tone === 'win' ? 'Nice!' : tone === 'hint' ? 'Not quite yet.' : 'Here’s the answer.'}
-              </h2>
-              {result === 'Recalled' && <span className={`${shared.display} ${s.xp}`}>+{XP_PER_RECALLED} XP</span>}
-            </div>
-            <div>
-              {eyebrow && <p className={s.eyebrow}>{eyebrow}</p>}
-              <p className={s.message}>{message}</p>
-            </div>
+          <ResultSheet tone={tone} eyebrow={eyebrow} message={message} xp={result === 'Recalled' ? XP_PER_RECALLED : undefined} titleRef={titleRef}>
             {result === 'Hinted' ? (
               <div>
-                <button
-                  type="button"
-                  className={`${shared.display} ${shared.cta}`}
+                <CtaButton
                   onClick={() => {
                     setIsRetry(true)
                     if (mode === 'text') switchToText()
@@ -608,7 +546,7 @@ function SessionV2() {
                   }}
                 >
                   Try again
-                </button>
+                </CtaButton>
                 <div className={s.footRow}>
                   <Button
                     variant="Tertiary"
@@ -626,11 +564,11 @@ function SessionV2() {
                 </div>
               </div>
             ) : (
-              <button type="button" className={`${shared.display} ${shared.cta}`} data-tone={tone} onClick={next}>
+              <CtaButton tone={tone === 'win' ? 'win' : 'primary'} onClick={next}>
                 Continue
-              </button>
+              </CtaButton>
             )}
-          </section>
+          </ResultSheet>
         )}
       </div>
     </div>

@@ -6,9 +6,11 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { AppBar } from '@/components/AppBar/AppBar'
 import { StatusBar } from '@/components/StatusBar/StatusBar'
 import { TERMS, recalledTerms, resetStore, studyPlanState, useMounted, useRecallStore, type StudyPlanState } from '@/lib/recall-session'
+import { CtaButton } from './_shared/CtaButton'
 import { KnowiePeek, type KnowiePose } from './_shared/KnowiePeek'
 import shared from './_shared/shared.module.css'
-import { AiQuizIcon, ChevronDownIcon, FireIcon, KebabIcon, NavAiQuizIcon, NavChatIcon, NavSearchIcon, NavTargetIcon, PaletteIcon, RedoIcon } from './homeIcons'
+import { TopicNode } from './_shared/TopicNode'
+import { ChevronDownIcon, FireIcon, KebabIcon, NavAiQuizIcon, NavChatIcon, NavSearchIcon, NavTargetIcon, PaletteIcon, RedoIcon } from './homeIcons'
 import s from './home.module.css'
 
 // Home V2 (the study plan): a visual redesign of `/` on its own route. Same
@@ -23,19 +25,6 @@ const isState = (value: string | null): value is StudyPlanState => value === 'no
 
 function Section({ label }: { label: string }) {
   return <h2 className={s.section}>{label}</h2>
-}
-
-function Topic({ label, isLocked = false, offset }: { label: string; isLocked?: boolean; offset: string }) {
-  return (
-    <div className={s.topic} data-locked={isLocked} style={{ marginLeft: offset }}>
-      <span className={s.disc} aria-hidden>
-        <span className={s.discIcon}>
-          <AiQuizIcon />
-        </span>
-      </span>
-      <span className={s.topicLabel}>{label}</span>
-    </div>
-  )
 }
 
 function HomeV2() {
@@ -104,8 +93,8 @@ function HomeV2() {
           </p>
 
           <Section label="Section 1: Finding Ideas" />
-          <Topic label="Finding Ideas" offset="var(--size-space-2400)" />
-          <Topic label="Choosing Subjects" offset="var(--size-space-1200)" />
+          <TopicNode label="Finding Ideas" offset="var(--size-space-2400)" />
+          <TopicNode label="Choosing Subjects" offset="var(--size-space-1200)" />
 
           <KnowiePeek pose={POSE[state]} blinks={!isFinished} />
           <section ref={cardRef} className={s.card} aria-labelledby="recall-title">
@@ -130,18 +119,13 @@ function HomeV2() {
                 </span>
               </div>
             )}
-            <button type="button" className={`${shared.display} ${shared.cta} ${s.action}`} data-tone={isFinished ? 'quiet' : undefined} onClick={() => router.push(action.href)}>
+            <CtaButton className={s.action} tone={isFinished ? 'quiet' : 'primary'} icon={isFinished && <RedoIcon />} onClick={() => router.push(action.href)}>
               {action.label}
-              {isFinished && (
-                <span className={shared.ctaIcon} aria-hidden>
-                  <RedoIcon />
-                </span>
-              )}
-            </button>
+            </CtaButton>
           </section>
 
           <Section label="Section 2: Mixed Media" />
-          <Topic label="Artwork Planning" isLocked offset="var(--size-space-2400)" />
+          <TopicNode label="Artwork Planning" isLocked offset="var(--size-space-2400)" />
         </main>
 
         <div className={s.tabs} aria-hidden>

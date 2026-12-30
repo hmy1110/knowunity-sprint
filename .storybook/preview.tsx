@@ -16,6 +16,11 @@ const MOBILE_VIEWPORT = 'mobile390'
 
 const preview: Preview = {
   parameters: {
+    // V1's groups first, as they were, then the V2 redesign.
+    options: {
+      storySort: { order: ['Components', 'Foundations', 'V2', ['Components', 'Screens']] },
+    },
+
     controls: {
       matchers: {
        color: /(background|color)$/i,
