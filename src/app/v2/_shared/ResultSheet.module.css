@@ -1,0 +1,35 @@
+/* ---- result sheet ---- */
+.sheet {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-space-400);
+  padding: var(--size-space-600) var(--size-space-400) var(--size-space-800);
+  border-radius: var(--size-radius-800) var(--size-radius-800) 0 0;
+  background: var(--semantic-color-background-surface);
+  color: var(--semantic-color-text-primary);
+  animation: sheetIn 460ms cubic-bezier(0.2, 1.15, 0.35, 1) both;
+}
+/* Covers the gap the overshoot opens under the sheet. */
+.sheet::after { content: ''; position: absolute; inset: 100% 0 auto; height: 40px; background: inherit; }
+.sheet[data-tone='win'] { background: var(--semantic-color-feedback-success-subtle); }
+.sheet[data-tone='hint'] { padding-bottom: var(--size-space-600); background: var(--semantic-color-pro-subtle); }
+.sheetHead { display: flex; align-items: center; gap: var(--size-space-300); }
+.sheetTitle { flex: 1; outline: none; font-size: var(--type-scale-headline-xl-font-size); line-height: var(--type-scale-headline-xl-line-height); }
+.sheet[data-tone='win'] .sheetTitle { color: var(--semantic-color-feedback-success-on-subtle); }
+.sheet[data-tone='hint'] .sheetTitle { color: var(--semantic-color-pro-on-subtle); }
+.badge { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--size-radius-full); animation: popIn 420ms cubic-bezier(0.2, 1.8, 0.4, 1) 180ms both; }
+.badge svg { width: var(--size-icon-300); height: var(--size-icon-300); }
+.sheet[data-tone='win'] .badge { background: var(--semantic-color-feedback-success-bold); color: var(--semantic-color-feedback-success-on-bold); }
+.sheet[data-tone='hint'] .badge { background: var(--semantic-color-pro-bold); color: var(--semantic-color-pro-on-bold); }
+.xp { display: flex; align-items: center; gap: var(--size-space-100); padding: var(--size-space-100) var(--size-space-300); border-radius: var(--size-radius-full); background: var(--semantic-color-accent-blue-bold); color: var(--semantic-color-accent-blue-on-bold); font-size: var(--type-scale-headline-s-font-size); line-height: var(--type-scale-headline-s-line-height); animation: popIn 420ms cubic-bezier(0.2, 1.8, 0.4, 1) 340ms both; }
+.eyebrow { margin: 0 0 var(--size-space-100); font-family: var(--type-scale-body-s-bold-font-family); font-weight: var(--type-scale-body-s-bold-font-weight); font-size: var(--type-scale-body-s-bold-font-size); line-height: var(--type-scale-body-s-bold-line-height); letter-spacing: var(--type-scale-body-s-bold-letter-spacing); color: var(--semantic-color-text-secondary); }
+.message { margin: 0; font-family: var(--type-scale-body-m-regular-font-family); font-weight: var(--type-scale-body-m-regular-font-weight); font-size: var(--type-scale-body-m-regular-font-size); line-height: var(--type-scale-body-m-regular-line-height); letter-spacing: var(--type-scale-body-m-regular-letter-spacing); overflow-wrap: anywhere; max-height: 120px; overflow-y: auto; }
+
+@keyframes popIn { from { opacity: 0; transform: scale(0.6); } }
+@keyframes sheetIn { from { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .sheet * { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

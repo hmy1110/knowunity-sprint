@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { AppBar } from '@/components/AppBar/AppBar'
 import { ArrowLeftIcon } from '@/components/shared/icons'
 import { StatusBar } from '@/components/StatusBar/StatusBar'
+import { CtaButton } from '../_shared/CtaButton'
 import { KnowiePeek } from '../_shared/KnowiePeek'
 import { isRefused, MIC_OFF, MIC_UNHEARD, requestMicStream } from '../_shared/mic'
 import shared from '../_shared/shared.module.css'
@@ -149,12 +150,12 @@ export default function PrimerV2() {
             )}
 
             <div className={s.actions}>
-              <button type="button" className={`${shared.display} ${shared.cta}`} onClick={requestMic}>
+              <CtaButton onClick={requestMic}>
                 {access === 'unheard' ? 'Try again' : isDenied ? 'Turn on my microphone' : 'Start learning'}
-              </button>
-              <button type="button" className={`${shared.display} ${shared.cta}`} data-tone="quiet" onClick={() => router.push('/v2/session?entry=text')}>
+              </CtaButton>
+              <CtaButton tone="quiet" onClick={() => router.push('/v2/session?entry=text')}>
                 {isDenied ? 'Continue with text' : 'I can’t talk right now'}
-              </button>
+              </CtaButton>
             </div>
           </section>
         </main>

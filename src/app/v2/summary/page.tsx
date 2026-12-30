@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, type CSSProperties, type ReactNode } from 'react'
+import { Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { AppBar } from '@/components/AppBar/AppBar'
 import { ArrowLeftIcon } from '@/components/shared/icons'
@@ -19,8 +19,11 @@ import {
   useRecallStore,
   type Status,
 } from '@/lib/recall-session'
+import { CtaButton } from '../_shared/CtaButton'
 import { KnowiePeek, type KnowieAct, type KnowiePose } from '../_shared/KnowiePeek'
 import shared from '../_shared/shared.module.css'
+import { StatBox } from '../_shared/StatBox'
+import { StatusCard } from '../_shared/StatusCard'
 import { BlazingIcon, LightningIcon, ScoreIcon } from './statIcons'
 import s from './summary.module.css'
 
@@ -41,25 +44,7 @@ const GROUP_TITLE: Record<Status, string> = {
   Skipped: 'Skipped',
 }
 
-const svg = (children: ReactNode) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden width="100%" height="100%">
-    {children}
-  </svg>
-)
-const STATUS_ICON: Record<Status, ReactNode> = {
-  Recalled: svg(<path d="M5 12.6l4.6 4.6L19.4 7" strokeWidth="3.2" />),
-  Hinted: svg(<path d="M12 5.5v8M12 18.4v.1" strokeWidth="3.4" />),
-  Revealed: svg(
-    <>
-      <path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12z" />
-      <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
-    </>,
-  ),
-  Skipped: svg(<path d="M6 6.2v11.6L15 12zM18.6 6v12" />),
-}
-
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
-const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as CSSProperties
 
 function moodFor(recalled: number, total: number): { pose: KnowiePose; act: KnowieAct } {
   if (recalled === total) return { pose: 'giggling', act: 'hop' }
@@ -89,9 +74,9 @@ function SummaryV2() {
   const continueHref = hasRecord ? '/v2' : isReview ? '/v2?state=finish' : '/v2?state=inProgress'
 
   const stats = [
-    { label: 'XP', value: String(XP_PER_RECALLED * recalled), tone: 'blue', icon: <LightningIcon /> },
-    { label: 'SCORE', value: `${recalled}/${total}`, tone: 'green', icon: <ScoreIcon /> },
-    { label: 'BLAZING', value: paceLabel(statuses, isReview), tone: 'brand', icon: <BlazingIcon /> },
+    { label: 'XP', value: String(XP_PER_RECALLED * recalled), tone: 'blue' as const, icon: <LightningIcon /> },
+    { label: 'SCORE', value: `${recalled}/${total}`, tone: 'green' as const, icon: <ScoreIcon /> },
+    { label: 'BLAZING', value: paceLabel(statuses, isReview), tone: 'brand' as const, icon: <BlazingIcon /> },
   ]
 
   return (
@@ -109,47 +94,33 @@ function SummaryV2() {
             </p>
             <dl className={s.stats}>
               {stats.map((stat, i) => (
-                <div key={stat.label} className={s.stat} data-tone={stat.tone} style={delay(260 + i * 110)}>
-                  <dt className={s.statLabel}>{stat.label}</dt>
-                  <dd className={s.statBody}>
-                    <span className={s.statIcon} aria-hidden>
-                      {stat.icon}
-                    </span>
-                    <span className={`${shared.display} ${s.statValue}`}>{stat.value}</span>
-                  </dd>
-                </div>
+                <StatBox key={stat.label} {...stat} delay={260 + i * 110} />
               ))}
             </dl>
           </section>
 
           {groups.map(({ status, ids }, i) => (
-            <section key={status} className={s.group} data-status={status} style={delay(560 + i * 90)}>
-              <h2 className={`${shared.display} ${s.groupTitle}`}>
-                <span className={s.groupIcon}>{STATUS_ICON[status]}</span>
-                {isReview && status === 'Recalled' ? REVIEW_RECALLED_TITLE : GROUP_TITLE[status]}
-              </h2>
-              <ul className={s.rows}>
-                {ids.map((id) => (
-                  <li key={id} className={s.row}>
-                    <p className={s.term}>{TERMS[id].name}</p>
-                    <p className={s.meaning}>{capitalize(TERMS[id].reflection)}</p>
-                    {STATUS_NOTE[status] && <p className={s.note}>{STATUS_NOTE[status]}</p>}
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <StatusCard
+              key={status}
+              className={s.group}
+              status={status}
+              title={isReview && status === 'Recalled' ? REVIEW_RECALLED_TITLE : GROUP_TITLE[status]}
+              terms={ids.map((id) => ({ name: TERMS[id].name, meaning: capitalize(TERMS[id].reflection) }))}
+              note={STATUS_NOTE[status]}
+              delay={560 + i * 90}
+            />
           ))}
         </main>
 
         <div className={s.actions}>
           {!isPerfect && (
-            <button type="button" className={`${shared.display} ${shared.cta}`} onClick={() => router.push('/v2/session?review=1')}>
+            <CtaButton onClick={() => router.push('/v2/session?review=1')}>
               Review what you missed
-            </button>
+            </CtaButton>
           )}
-          <button type="button" className={`${shared.display} ${shared.cta}`} data-tone={isPerfect ? 'win' : 'quiet'} onClick={() => router.push(continueHref)}>
+          <CtaButton tone={isPerfect ? 'win' : 'quiet'} onClick={() => router.push(continueHref)}>
             Continue
-          </button>
+          </CtaButton>
         </div>
       </div>
     </div>

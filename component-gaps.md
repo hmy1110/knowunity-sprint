@@ -419,7 +419,7 @@ The Summary that follows Session V2. Same record, numbers and derived copy as `/
 - **Knowie's pose follows the headline tier:** giggling (all), excited (more than half), approving (some), standby (none, so a poor run is not met with a sour face). V1 always shows `standby`.
 - **The reflection starts with a capital** because it now stands on its own line; V1 runs it on after the term name.
 - **24px Condensed Heavy** on the status titles and stat numbers has no type token, the same gap as Session V2's buttons.
-- **Shared by both V2 screens, in `src/app/v2/_shared/`:** the condensed text style, the main button, Knowie peeking over a card. Kept out of `src/components/` and Storybook until the V2 direction is settled.
+- **Shared by both V2 screens, in `src/app/v2/_shared/`:** the condensed text style, the main button, Knowie peeking over a card. Kept out of `src/components/`. In Storybook under `V2/` since 2026-12-29 (see "V2 components" below).
 - **Session V2 gained the review run** (`/v2/session?review=1`), because "Review what you missed" would otherwise drop back into V1. Same rules as V1's. Its Recalled result reads "Recalled on review" and it ends at `/v2/summary?variant=review`. This supersedes "there is no review run" above. Back, Close and Continue go to Home V2 (below).
 
 ## Home V2 (`/v2`, built 2026-12-28, per Mia)
@@ -441,3 +441,12 @@ The Primer in V2. Same two states and destinations as `/primer`, which is untouc
 - **Built inline, no component:** the icon disc and its row, the bottom sheet (same shape as Session V2's result sheet), and Knowie at 280px (`KnowiePeek size="L"`; `MascotSlot` stops at 120px). Sizes 280/240/200 follow the screen height and have no token.
 - **Differs from V1:** the denied state keeps the back arrow and has no progress bar or XP badge, since no term has started; its inline alert is the title now, and the 32px sentence is body text beside the slashed mic; the mascot's ground shadow is gone because Knowie stands behind the sheet. The stream opened to ask for permission is closed again (V1 leaves it open).
 - **Copy fix, per Mia 2026-12-28:** the third point reads "Explaining out loud helps you score up to 20% higher on exams". V1 and its Figma frame keep "Explain out loud helps…".
+
+## V2 components (`src/app/v2/_shared/`, extracted 2026-12-29, per Mia)
+
+Eight parts of the V2 screens are now components with stories under `V2/Components`, and the four screens have stories under `V2/Screens`. The screens look the same as before; V1's components and stories are untouched.
+
+- **The eight:** `CtaButton`, `RecordButton`, `AudioScrubber`, `ResultSheet`, `StatusCard`, `StatBox`, `TopicNode`, and `KnowiePeek`, which already existed. "Built inline" in the V2 sections above no longer applies to these.
+- **`AudioScrubber` V2** has a Recording state V1's lacks, and its bars come from the real take. Mia asked for it to have its own page, as V1's does.
+- **Still inline, one screen each:** the term card and typed field (Session), the recall card and tab bar (Home), the points and bottom sheet (Primer), the score card (Summary).
+- **In Storybook the microphone is made up** (`storyMic.ts`), so the Session stories need no permission. Their takes hold no sound, so replay is silent there. Recording, Ready to send and Processing are left out of Chromatic snapshots, because the clock and waveform differ on every run.
